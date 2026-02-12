@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+option csharp_namespace = "SuperFanControl.Common.Protos";
+
+package fancontrol;
+
+import "google/protobuf/empty.proto";
+
+// The service definition for communication over Named Pipes
+service FanControlService {
+  // Pushes full configuration from Tray App to Service
+  rpc UpdateConfiguration (ConfigData) returns (CommandResponse);
+
+  // One-time setup: Sets lower fan thresholds (lnr, lcr, lnc)
+  rpc SetLowerThresholds (ThresholdRequest) returns (CommandResponse);
+
+  // One-time setup: Sets upper fan thresholds (unc, ucr, unr)
+  rpc SetUpperThresholds (ThresholdRequest) returns (CommandResponse);
+
+  // Subscribes to real-time status updates (CPU Temp, Fan Speeds)
+  rpc StreamStatus (google.protobuf.Empty) returns (stream StatusUpdate);
+}
+
+message ConfigData {
+  // BMC Network Information
+  string bmc_ip = 1;
+  string bmc_username = 2;
+  bytes encrypted_password = 3; // Encrypted via DPAPI on TrayApp
+
+  // Global Settings
+  int32 polling_interval_seconds = 4;
+  int32 hysteresis_buffer_celsius = 5;
+  FanMode fallback_mode = 6; // Standard, Optimal, etc.
+
+  // Zone Configurations
+  FanCurve cpu_zone_curve = 7;        // Zone 0 (FAN1-5)
+  FanCurve peripheral_zone_curve = 8; // Zone 1 (FANA-B)
+}
+
+message FanCurve {
+  bool enabled = 1;
+  repeated TemperatureRange ranges = 2;
+}
+
+message TemperatureRange {
+  int32 start_temp = 1;
+  int32 end_temp = 2;
+  int32 duty_cycle_percent = 3; // 0-100
+}
+
+message ThresholdRequest {
+  string fan_name = 1; // e.g., "FAN2" or "FANA"
+  int32 val1 = 2;      // Lower: lnr | Upper: unc
+  int32 val2 = 3;      // Lower: lcr | Upper: ucr
+  int32 val3 = 4;      // Lower: lnc | Upper: unr
+}
+
+message StatusUpdate {
+  int32 cpu_temperature = 1;
+  repeated FanStatus fans = 2;
+  string current_log_message = 3;
+}
+
+message FanStatus {
+  string name = 1;
+  int32 rpm = 2;
+}
+
+message CommandResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+enum FanMode {
+  STANDARD = 0;
+  FULL = 1;
+  OPTIMAL = 2;
+  HEAVY_IO = 4;
+}

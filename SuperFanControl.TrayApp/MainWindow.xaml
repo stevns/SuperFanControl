@@ -1,0 +1,58 @@
+﻿<Window x:Class="SuperFanControl.TrayApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:tb="http://www.hardcodet.net/taskbar"
+        Title="SuperFan Control" Height="397" Width="400"
+        StateChanged="Window_StateChanged">
+
+    <Grid Margin="20">
+        <StackPanel>
+            <TextBlock Text="BMC Network Settings" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+
+            <Label Content="BMC IP Address:"/>
+            <TextBox x:Name="TxtIp" Text="192.168.0.45"/>
+
+            <Label Content="Username:"/>
+            <TextBox x:Name="TxtUser" Text="ADMIN"/>
+
+            <Label Content="Password:"/>
+            <PasswordBox x:Name="TxtPass"/>
+
+            <Grid Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                    <Label Content="Interval (Sec):"/>
+                    <TextBox x:Name="TxtInterval" Text="20"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                    <Label Content="Buffer (°C):"/>
+                    <TextBox x:Name="TxtBuffer" Text="5"/>
+                </StackPanel>
+            </Grid>
+
+            <Button x:Name="BtnSave" Content="Save &amp; Start Fan Control" Margin="0,20,0,0" Height="30" Click="BtnSave_Click"/>
+
+            <TextBlock Text="Manual Threshold Calibration" FontWeight="Bold" Margin="0,20,0,5"/>
+            <Label Content="Target Fan (e.g. FAN2 or FANA):"/>
+            <TextBox x:Name="TxtTargetFan" Text="FAN2"/>
+
+            <Grid Margin="0,5,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BtnLowerThresh" Content="Apply Lower (100 200 300)" Grid.Column="0" Margin="0,0,5,0" Click="BtnLowerThresh_Click"/>
+                <Button x:Name="BtnUpperThresh" Content="Apply Upper (25k 25k 25k)" Grid.Column="1" Margin="5,0,0,0" Click="BtnUpperThresh_Click"/>
+            </Grid>
+
+            <tb:TaskbarIcon x:Name="MyNotifyIcon" 
+                    IconSource="/icon.ico" 
+                    ToolTipText="SuperFan Control"
+                    TrayMouseDoubleClick="MyNotifyIcon_TrayMouseDoubleClick"/>
+        </StackPanel>
+    </Grid>
+</Window>
+
